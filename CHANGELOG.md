@@ -1,5 +1,13 @@
 # 版本记录
 
+## 0.4.1 — 2026-11-29
+
+- 新增对 DSH 与 Chat UI `0.2.3-alpha.3` 的精确适配；保留 `0.2.2-rc.1` 至 `rc.5` 与 `0.2.3-alpha.1`／`alpha.2`，未验证的后续 Alpha 或正式版继续拒绝。
+- `0.2.3-alpha.3` 的 Chat 产物只把 primitives 导入路径改为 `@deepseek-ai/dsh-client-ui-primitives/client`，`ReasoningRow` 与 `alpha.2` 逐字节相同；已有的压缩锚点、thinking 开合、限高、跟随滚动与撤销逻辑无需更改。
+- Client Modules、Host Settings、ConfigForms、插件配置插槽与 Locale 接口未出现需要分支处理的差异；`alpha.3` 的 `settings.describe()` 用 `ns` 描述表单项，插件的设置页按命名空间注册，不受影响。
+- 打包后的 `0.4.1` 在隔离 `alpha.3` 宿主上激活、注册设置、两次 Chat 重建并逐字节还原官方 Chat；`alpha.2` 宿主复跑同样通过，官方 CLI `0.2.3-alpha.3` 可正常启动。
+- 回归扩展到 78 项：默认离线 76 项通过、2 项真实产物专用测试跳过；`alpha.3` 与 `alpha.1`／`alpha.2` 真实 Chat 产物各 78/78 通过。详见 [alpha.3 验证记录](./docs/alpha3-validation.md)。
+
 ## 0.4.0 — 2026-11-22
 
 - 新增对 DSH 和 Chat UI `0.2.3-alpha.1` 与 `0.2.3-alpha.2` 的精确适配；保留 `0.2.2-rc.1` 至 `rc.5`，移除 `0.2.1` 系列兼容。未验证的后续 Alpha 或正式版继续拒绝。

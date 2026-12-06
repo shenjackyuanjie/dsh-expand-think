@@ -1,5 +1,13 @@
 # 版本记录
 
+## 0.4.2 — 2026-12-06
+
+- 新增对 DSH 与 Chat UI `0.2.3-alpha.4` 的精确适配；保留 `0.2.2-rc.1` 至 `rc.5` 与 `0.2.3-alpha.1` 至 `alpha.3`，未验证的后续 Alpha 或正式版继续拒绝。
+- `0.2.3-alpha.4` 的 `ReasoningRow` 与 `useDisclosure` 与 `alpha.2`／`alpha.3` 逐字节相同；已有的压缩锚点、thinking 开合、限高、跟随滚动与撤销逻辑无需更改。
+- Client Modules、Host Settings、ConfigForms、插件配置插槽与 Locale 类型声明与 `alpha.3` 逐字节相同，无需分支处理。
+- 打包后的 `0.4.2` 在隔离 `alpha.4` 宿主上激活、注册设置、两次 Chat 重建并逐字节还原官方 Chat；官方 CLI `0.2.3-alpha.4` 可正常启动。
+- 回归扩展到 80 项：默认离线 78 项通过、2 项真实产物专用测试跳过；`alpha.4` 与 `alpha.3` 真实 Chat 产物各 80/80 通过。详见 [alpha.4 验证记录](./docs/alpha4-validation.md)。
+
 ## 0.4.1 — 2026-11-29
 
 - 新增对 DSH 与 Chat UI `0.2.3-alpha.3` 的精确适配；保留 `0.2.2-rc.1` 至 `rc.5` 与 `0.2.3-alpha.1`／`alpha.2`，未验证的后续 Alpha 或正式版继续拒绝。

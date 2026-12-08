@@ -1,6 +1,15 @@
 // 离线回归：纯状态、文本变换与生命周期；真实产物模式额外隔离执行原生 disclosure。
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import test from 'node:test';
@@ -941,3 +950,159 @@ test(
       artifactVersion,
     ),
 );
+
+async function shadowLifecycle(
+  run,
+  source = original,
+  version = supportedVersion,
+  { readOnly = false, failRebuild = false } = {},
+) {
+  const directory = mkdtempSync(resolve(tmpdir(), 'dsh-expand-think-ro-test-'));
+  const library = resolve(directory, 'lib');
+  mkdirSync(library);
+  const manifestPath = resolve(directory, 'package.json');
+  const target = resolve(library, 'client.js');
+  writeFileSync(manifestPath, JSON.stringify({ name: targetModule, version }));
+  writeFileSync(target, source);
+  if (readOnly) chmodSync(target, 0o444);
+  const listeners = new Set();
+  const cleanup = [];
+  const warnings = [];
+  let revisions = 0;
+  const originalMeta = {
+    clientPath: target,
+    manifestPath,
+    external: [],
+    immediately: false,
+  };
+  const record = { meta: originalMeta };
+  const table = new Map([[targetModule, record]]);
+  const ctx = {
+    settings: { configure: () => () => {} },
+    clientModules: {
+      table,
+      clientPath(id) {
+        assert.equal(id, targetModule);
+        return table.get(id)?.meta.clientPath;
+      },
+      onGraphChanged(listener) {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      rebuilt(id) {
+        assert.equal(id, targetModule);
+        if (failRebuild) throw new Error('模拟重建失败');
+        revisions++;
+        for (const listener of listeners) listener();
+        return String(revisions);
+      },
+    },
+    effect(setup) {
+      cleanup.push(setup());
+    },
+    logger: {
+      warn(message) {
+        warnings.push(message);
+      },
+    },
+  };
+  const state = {
+    directory,
+    library,
+    target,
+    record,
+    originalMeta,
+    ctx,
+    warnings,
+    listeners,
+    mount: () => apply(ctx),
+    unmount: () => {
+      for (const dispose of cleanup.splice(0).reverse()) dispose();
+    },
+    graph: () => {
+      for (const listener of listeners) listener();
+    },
+    reconcileReset: () => {
+      record.meta = { ...originalMeta };
+      for (const listener of listeners) listener();
+    },
+    get revisions() {
+      return revisions;
+    },
+  };
+  try {
+    await run(state);
+  } finally {
+    state.unmount();
+    if (readOnly) {
+      try {
+        chmodSync(target, 0o644);
+      } catch {
+        /* ignore */
+      }
+    }
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+test('宿主暴露模块表时走影子副本，不写入只读原目录并支持停用清理', () =>
+  shadowLifecycle(
+    (state) => {
+      state.mount();
+      const shadowPath = state.ctx.clientModules.clientPath(targetModule);
+      assert.notEqual(shadowPath, state.target);
+      assert.equal(readFileSync(shadowPath, 'utf8'), patched);
+      assert.equal(readFileSync(state.target, 'utf8'), original);
+      assert.deepEqual(readdirSync(state.library), ['client.js']);
+      assert.equal(state.record.meta.manifestPath, state.originalMeta.manifestPath);
+      assert.equal(state.revisions, 1);
+
+      // 重入 graph 广播保持幂等，不重复重建。
+      state.graph();
+      assert.equal(state.revisions, 1);
+
+      // 宿主 reconcile 重置回原路径后，插件自动重新指向影子副本。
+      state.reconcileReset();
+      assert.equal(state.revisions, 2);
+      const reshadowed = state.ctx.clientModules.clientPath(targetModule);
+      assert.equal(reshadowed, shadowPath);
+      assert.equal(readFileSync(reshadowed, 'utf8'), patched);
+      assert.equal(readFileSync(state.target, 'utf8'), original);
+
+      // 停用后恢复原始元数据与路径，并删除影子临时目录。
+      state.unmount();
+      assert.equal(state.revisions, 3);
+      assert.deepEqual(state.record.meta, state.originalMeta);
+      assert.equal(state.ctx.clientModules.clientPath(targetModule), state.target);
+      assert.equal(existsSync(dirname(shadowPath)), false);
+      assert.equal(state.warnings.length, 0);
+    },
+    original,
+    supportedVersion,
+    { readOnly: true },
+  ));
+
+test('影子副本重建失败时回滚元数据并清理临时目录', () =>
+  shadowLifecycle(
+    (state) => {
+      assert.throws(() => state.mount(), /模拟重建失败/);
+      assert.equal(state.record.meta, state.originalMeta);
+      assert.equal(state.ctx.clientModules.clientPath(targetModule), state.target);
+      assert.equal(readFileSync(state.target, 'utf8'), original);
+    },
+    original,
+    supportedVersion,
+    { readOnly: true, failRebuild: true },
+  ));
+
+test('影子副本模式同样拒绝白名单外的宿主版本', () =>
+  shadowLifecycle(
+    (state) => {
+      assert.throws(() => state.mount(), /仅支持/);
+      assert.equal(state.record.meta, state.originalMeta);
+      assert.equal(state.revisions, 0);
+    },
+    original,
+    '9.9.9-unknown',
+    { readOnly: true },
+  ));

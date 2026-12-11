@@ -473,6 +473,8 @@ for (const version of [
   '0.2.2-rc.6',
   '0.2.3-alpha.5',
   '0.2.3',
+  '0.3.0-alpha.2',
+  '0.3.0',
 ]) {
   test('不支持的版本激活失败，保留原文件并清理订阅：' + version, () =>
     lifecycle(
@@ -510,6 +512,7 @@ for (const version of [
   '0.2.3-alpha.2',
   '0.2.3-alpha.3',
   '0.2.3-alpha.4',
+  '0.3.0-alpha.1',
 ]) {
   test('压缩与可读构建在对应宿主版本上启用与停用：' + version, () =>
     lifecycle(
@@ -840,6 +843,7 @@ test('声明的宿主版本与运行时精确白名单一致', () => {
     '0.2.3-alpha.2',
     '0.2.3-alpha.3',
     '0.2.3-alpha.4',
+    '0.3.0-alpha.1',
   ]);
 });
 

@@ -1,5 +1,12 @@
 # 版本记录
 
+## 0.4.4 — 2026-12-11
+
+- 新增对 DSH 与 Chat UI `0.3.0-alpha.1` 的精确适配；保留 `0.2.2-rc.1` 至 `rc.5` 与 `0.2.3-alpha.1` 至 `alpha.4`，未验证的后续 Alpha 或正式版继续拒绝。
+- `0.3.0-alpha.1` 的 `ReasoningRow` 与 `useDisclosure` 与 `alpha.2` 至 `alpha.4` 逐字节相同；Chat 产物虽重新构建，补丁锚点、thinking 开合、限高、跟随滚动与撤销逻辑无需更改。
+- Client Modules、Host Settings、ConfigForms、`plugins.bundle.config` 插槽与 Locale 声明未变；`dsh-client-modules` 与 `dsh-client-ui-settings` 只改版本号，`scripts/verify-client-api.mjs` 对官方产物核对通过。
+- 回归扩展到 87 项：默认离线 85 项通过、2 项真实产物专用测试跳过；`0.3.0-alpha.1` 真实 Chat 产物 87/87 通过，官方 `evaluatePluginCompatibility()` 接受 `0.3.0-alpha.1` 并拒绝 `0.3.0-alpha.2`。详见 [0.3.0-alpha.1 验证记录](./docs/0.3.0-alpha1-validation.md)。
+
 ## 0.4.3 — 2026-12-08
 
 - 修复在 Nix（`/nix/store`）与 Windows 桌面版等只读／无写权限安装目录中触发 `EROFS` / 写权限报错无法加载的问题（#2）。

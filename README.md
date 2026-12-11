@@ -34,37 +34,37 @@ DeepSeek Harness（DSH）插件，包名 `@shenjackyuanjie/dsh-expand-think`，�
 纯 JavaScript、无构建步骤，可以直接从仓库安装（需要能访问 GitHub）：
 
 ```powershell
-pnpm dsh plugin --profile web add github:shenjackyuanjie/dsh-expand-think#v0.4.3
+pnpm dsh plugin --profile web add github:shenjackyuanjie/dsh-expand-think#v0.4.4
 ```
 
 ### 从 GitHub Release 附件安装
 
-`v0.4.3` 的 release 附带与本地 tgz 相同的归档，不需要 registry 认证：
+`v0.4.4` 的 release 附带与本地 tgz 相同的归档，不需要 registry 认证：
 
 ```powershell
-pnpm dsh plugin --profile web add "https://github.com/shenjackyuanjie/dsh-expand-think/releases/download/v0.4.3/shenjackyuanjie-dsh-expand-think-0.4.3.tgz"
+pnpm dsh plugin --profile web add "https://github.com/shenjackyuanjie/dsh-expand-think/releases/download/v0.4.4/shenjackyuanjie-dsh-expand-think-0.4.4.tgz"
 ```
 
 ### 从 GitHub Packages 安装
 
-`0.4.3` 改为优先使用**影子副本模式**（不修改 DSH 安装目录内的原始 `client.js`），修复在 Nix（`/nix/store`）及 Windows 桌面版等只读／无写权限目录中无法加载的问题（#2）。兼容范围维持 DSH `0.2.2-rc.1` 至 `rc.5` 与 `0.2.3-alpha.1` 至 `alpha.4`，不再支持 `0.2.1` 系列。使用 DSH `0.2.1` 的用户请继续使用当前兼容的插件版本。新版预发布宿主仍逐版验证，不承诺兼容后续 Alpha，`engines.dsh` 为精确白名单。
+`0.4.3` 起优先使用**影子副本模式**（不修改 DSH 安装目录内的原始 `client.js`），修复在 Nix（`/nix/store`）及 Windows 桌面版等只读／无写权限目录中无法加载的问题（#2）。`0.4.4` 增加对 DSH 与 Chat UI `0.3.0-alpha.1` 的精确适配，兼容范围覆盖 DSH `0.2.2-rc.1` 至 `rc.5`、`0.2.3-alpha.1` 至 `alpha.4` 与 `0.3.0-alpha.1`，不再支持 `0.2.1` 系列。使用 DSH `0.2.1` 的用户请继续使用当前兼容的插件版本。新版预发布宿主仍逐版验证，不承诺兼容后续 Alpha，`engines.dsh` 为精确白名单。
 
 包已发布到 GitHub Packages：`@shenjackyuanjie/dsh-expand-think`。GitHub 的 npm registry 读取公开包也需要认证，使用具备 `read:packages` 的 classic PAT 在本机登录（不要提交 token）；Username 填 GitHub 用户名，Password 填 PAT：
 
 ```powershell
 npm config set '@shenjackyuanjie:registry' 'https://npm.pkg.github.com' --location=user
 npm login --scope=@shenjackyuanjie --auth-type=legacy --registry=https://npm.pkg.github.com
-pnpm dsh plugin --profile web add @shenjackyuanjie/dsh-expand-think@0.4.3
+pnpm dsh plugin --profile web add @shenjackyuanjie/dsh-expand-think@0.4.4
 ```
 
 ### 安装本地 tgz
 
-本节使用 `0.4.3` 归档。官方 `0.2.3-alpha.1` npm 宿主在加载插件前存在启动问题（`0.2.3-alpha.3` 及后续版本已恢复正常），详见 [验证限制](./docs/alpha1-validation.md#验证限制)。
+本节使用 `0.4.4` 归档。官方 `0.2.3-alpha.1` npm 宿主在加载插件前存在启动问题（`0.2.3-alpha.3` 及后续版本已恢复正常），详见 [验证限制](./docs/alpha1-validation.md#验证限制)。
 
-在 DSH 插件管理器中选择 `shenjackyuanjie-dsh-expand-think-0.4.3.tgz` 安装，然后启用 **dsh-expand-think · 思考自动展开**。命令行在安装了 DSH 的目录执行，`web` 替换为实际 profile：
+在 DSH 插件管理器中选择 `shenjackyuanjie-dsh-expand-think-0.4.4.tgz` 安装，然后启用 **dsh-expand-think · 思考自动展开**。命令行在安装了 DSH 的目录执行，`web` 替换为实际 profile：
 
 ```powershell
-pnpm dsh plugin --profile web add "D:\路径\shenjackyuanjie-dsh-expand-think-0.4.3.tgz"
+pnpm dsh plugin --profile web add "D:\路径\shenjackyuanjie-dsh-expand-think-0.4.4.tgz"
 ```
 
 插件启用或停用时需要应用／撤销一次前端补丁，可能触发一次 Chat 更新；保存开关不触发该流程。
@@ -73,9 +73,9 @@ pnpm dsh plugin --profile web add "D:\路径\shenjackyuanjie-dsh-expand-think-0.
 
 ## 兼容范围与实现方式
 
-支持 **DSH `0.2.2-rc.1`／`0.2.2-rc.2`／`0.2.2-rc.3`／`0.2.2-rc.4`／`0.2.2-rc.5`／`0.2.3-alpha.1`／`0.2.3-alpha.2`／`0.2.3-alpha.3`／`0.2.3-alpha.4`**，以及对应的 **`@deepseek-ai/dsh-client-ui-chat`** 同版本。`0.2.2-rc.1` 是带缩进的可读构建，保留其原有锚点；`0.2.2-rc.2` 起客户端产物改为压缩构建，锚点单独维护，注入的辅助函数与开合逻辑两种构建共用；`0.2.2-rc.3` 至 `rc.5` 的 Chat 产物与 `0.2.2-rc.2` 逐字节相同，沿用同一份压缩构建锚点。`0.2.3-alpha.1` 与 `alpha.2` 的 Chat 构建彼此相同；`alpha.3` 把 primitives 导入路径改为 `@deepseek-ai/dsh-client-ui-primitives/client`，`alpha.4` 的 `ReasoningRow` 与 `useDisclosure` 仍与 `alpha.2`／`alpha.3` 逐字节相同。四版 Alpha 共用原有压缩锚点与开合语义。宿主或 Chat 不在精确白名单时停止激活。
+支持 **DSH `0.2.2-rc.1`／`0.2.2-rc.2`／`0.2.2-rc.3`／`0.2.2-rc.4`／`0.2.2-rc.5`／`0.2.3-alpha.1`／`0.2.3-alpha.2`／`0.2.3-alpha.3`／`0.2.3-alpha.4`／`0.3.0-alpha.1`**，以及对应的 **`@deepseek-ai/dsh-client-ui-chat`** 同版本。`0.2.2-rc.1` 是带缩进的可读构建，保留其原有锚点；`0.2.2-rc.2` 起客户端产物改为压缩构建，锚点单独维护，注入的辅助函数与开合逻辑两种构建共用；`0.2.2-rc.3` 至 `rc.5` 的 Chat 产物与 `0.2.2-rc.2` 逐字节相同，沿用同一份压缩构建锚点。`0.2.3-alpha.1` 与 `alpha.2` 的 Chat 构建彼此相同；`alpha.3` 把 primitives 导入路径改为 `@deepseek-ai/dsh-client-ui-primitives/client`，`alpha.4` 的 `ReasoningRow` 与 `useDisclosure` 仍与 `alpha.2`／`alpha.3` 逐字节相同；`0.3.0-alpha.1` 的 `ReasoningRow`、`useDisclosure` 同样与 `alpha.2` 至 `alpha.4` 逐字节相同。五版各自共用原有压缩锚点与开合语义。宿主或 Chat 不在精确白名单时停止激活。
 
-已从公开 npm registry 下载并核对 `0.2.2-rc.1` 至 `rc.5` 的 Chat、Client Modules、Settings 和 Plugin Manager 产物：`running` 仍为当前流式尾区块，原生 `useDisclosure` 仍提供布尔 `setExpanded`；Host 的 `clientPath`／`rebuilt`／`onGraphChanged`，Client 的 `configForms.get`／`getSnapshot`／`mutate` 与 `plugins.bundle.config` 插槽在这些版本保持一致，无需改写运行策略。`0.2.3-alpha.4` 的 `ReasoningRow`、`useDisclosure` 与上述 Client/Host 类型声明和 `alpha.3` 一致，补丁锚点保持唯一。验证步骤、产物校验值与压缩构建锚点见 [rc.1 验证记录](./docs/rc1-validation.md)、[rc.2 验证记录](./docs/rc2-validation.md)、[rc.3 验证记录](./docs/rc3-validation.md)、[rc.4／rc.5 验证记录](./docs/rc4-rc5-validation.md)、[两版 Alpha 验证记录](./docs/alpha1-validation.md)、[alpha.3 验证记录](./docs/alpha3-validation.md) 与 [alpha.4 验证记录](./docs/alpha4-validation.md)。
+已从公开 npm registry 下载并核对 `0.2.2-rc.1` 至 `rc.5` 的 Chat、Client Modules、Settings 和 Plugin Manager 产物：`running` 仍为当前流式尾区块，原生 `useDisclosure` 仍提供布尔 `setExpanded`；Host 的 `clientPath`／`rebuilt`／`onGraphChanged`，Client 的 `configForms.get`／`getSnapshot`／`mutate` 与 `plugins.bundle.config` 插槽在这些版本保持一致，无需改写运行策略。`0.2.3-alpha.4` 的 `ReasoningRow`、`useDisclosure` 与上述 Client/Host 类型声明和 `alpha.3` 一致，补丁锚点保持唯一；`0.3.0-alpha.1` 的 Chat 产物重新构建，`ReasoningRow` 与上述接口同样未变，补丁与逐字节撤销均通过。验证步骤、产物校验值与压缩构建锚点见 [rc.1 验证记录](./docs/rc1-validation.md)、[rc.2 验证记录](./docs/rc2-validation.md)、[rc.3 验证记录](./docs/rc3-validation.md)、[rc.4／rc.5 验证记录](./docs/rc4-rc5-validation.md)、[两版 Alpha 验证记录](./docs/alpha1-validation.md)、[alpha.3 验证记录](./docs/alpha3-validation.md)、[alpha.4 验证记录](./docs/alpha4-validation.md) 与 [0.3.0-alpha.1 验证记录](./docs/0.3.0-alpha1-validation.md)。
 
 DSH 的 reasoning Body Slot 仅在正文已经展开后挂载，无法控制外层开合，因此由 Host 插件管理前端补丁，不是 DOM 点击模拟：从 `clientModules.clientPath()` 取实际前端产物，校验包版本和唯一代码锚点。在暴露 `clientModules.table` 的 DSH 宿主上，插件优先采用**影子副本模式**——将补丁产物原子写入用户临时目录并重定向注册表路径，再调用 `clientModules.rebuilt()` 由 DSH 原生 HMR 发布新版本，**不修改只读／受保护的原始安装目录**；若宿主未暴露内部模块表，则自动回退到原地原子替换。
 
@@ -131,7 +131,7 @@ node scripts/verify-client-api.mjs "D:\解包产物根目录"
 
 源码分工：[index.js](./index.js) 负责 Host 生命周期、版本验证、原子写入、HMR 与停用还原，[patch-core.js](./patch-core.js) 负责纯文本补丁、thinking 状态边沿同步、限高/滚动/动画锚点与历史补丁接管，[settings.js](./settings.js) 声明五个原生 volatile Config 字段，[client.js](./client.js) 渲染详情页的开关、行数输入、限高与动画 CSS、保存提示。
 
-83 项回归（默认离线运行通过 81 项，真实产物专用 2 项跳过；传入真实产物后全部执行）覆盖自动开合、四种开关组合、手动选择保留、多区块隔离、历史默认折叠、插件启停、九个受支持宿主版本、只读目录影子副本生命周期与异常回滚、限高标记与手动展开清除、行数校验、跟随滚动与收起动画标记、0.3.4／0.3.5 历史补丁的接管与升级、设置保存与版本冲突、保存不产生额外 HMR、只读配置桥接及清理、不注册额外配置 Tool、包名与插槽标识一致、HMR 回调重入、延后挂载、版本拒绝，以及不覆盖其他修改；测试不登录、不调用模型、不挂载 React 或 DOM，生命周期仅修改隔离临时目录；真实产物测试以最小 state/callback 替身执行官方 `useDisclosure`，校验 setter、手动开合与外层版本重置语义。0.2.1 移除保存时重载 Chat 的路径后，两个开关已经使用者重启截图确认；0.3.0 改用新包名后需要重新在页面上复核；0.3.5 起的限高、跟随滚动与收起动画需要实际页面确认。长时间输入框稳定性与浅色主题仍未完成实际页面复核，离线测试不能替代这部分验证。
+87 项回归（默认离线运行通过 85 项，真实产物专用 2 项跳过；传入真实产物后全部执行）覆盖自动开合、四种开关组合、手动选择保留、多区块隔离、历史默认折叠、插件启停、十个受支持宿主版本、只读目录影子副本生命周期与异常回滚、限高标记与手动展开清除、行数校验、跟随滚动与收起动画标记、0.3.4／0.3.5 历史补丁的接管与升级、设置保存与版本冲突、保存不产生额外 HMR、只读配置桥接及清理、不注册额外配置 Tool、包名与插槽标识一致、HMR 回调重入、延后挂载、版本拒绝，以及不覆盖其他修改；测试不登录、不调用模型、不挂载 React 或 DOM，生命周期仅修改隔离临时目录；真实产物测试以最小 state/callback 替身执行官方 `useDisclosure`，校验 setter、手动开合与外层版本重置语义。0.2.1 移除保存时重载 Chat 的路径后，两个开关已经使用者重启截图确认；0.3.0 改用新包名后需要重新在页面上复核；0.3.5 起的限高、跟随滚动与收起动画需要实际页面确认。长时间输入框稳定性与浅色主题仍未完成实际页面复核，离线测试不能替代这部分验证。
 
 ## 发布
 
@@ -141,7 +141,7 @@ node scripts/verify-client-api.mjs "D:\解包产物根目录"
 
 ```powershell
 pnpm run pack
-gh release upload v0.4.3 dist/shenjackyuanjie-dsh-expand-think-0.4.3.tgz --repo shenjackyuanjie/dsh-expand-think
+gh release upload v0.4.4 dist/shenjackyuanjie-dsh-expand-think-0.4.4.tgz --repo shenjackyuanjie/dsh-expand-think
 ```
 
 以 [GNU GPL-3.0-or-later 许可证](./LICENSE)发布，Copyright (c) 2026 shenjackyuanjie。

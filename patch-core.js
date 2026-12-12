@@ -2,7 +2,7 @@
 // 0.2.2-rc.1 为带缩进的可读构建，保留对应锚点。
 // 0.2.2-rc.2 至 rc.5 的压缩构建逐字节相同；0.2.3-alpha.1 与 alpha.2 共用另一份压缩产物，
 // alpha.3 与 alpha.4 仅调整 primitives 导入及外围模块，ReasoningRow 与 alpha.2 相同；
-// 0.3.0-alpha.1 的 ReasoningRow 与 useDisclosure 仍与 alpha.2 至 alpha.4 逐字节相同；五版共用同一组锚点。
+// 0.3.0-alpha.1 与 0.3.0-rc.1 的 ReasoningRow 与 useDisclosure 仍与 alpha.2 至 alpha.4 逐字节相同；六版共用同一组锚点。
 // 正文归一化在创建开合状态之后，锚点仅取创建语句，不依赖 text 的声明位置。
 export const supportedVersions = [
   '0.2.2-rc.1',
@@ -15,6 +15,7 @@ export const supportedVersions = [
   '0.2.3-alpha.3',
   '0.2.3-alpha.4',
   '0.3.0-alpha.1',
+  '0.3.0-rc.1',
 ];
 export const supportedVersion = supportedVersions[supportedVersions.length - 1];
 export const targetModule = '@deepseek-ai/dsh-client-ui-chat';

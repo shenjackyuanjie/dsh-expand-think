@@ -1,5 +1,12 @@
 # 版本记录
 
+## 0.4.6 — 2026-12-15
+
+- 新增对 DSH 与 Chat UI `0.3.0-rc.2` 的精确适配；保留 `0.2.2-rc.1` 至 `rc.5`、`0.2.3-alpha.1` 至 `alpha.4`、`0.3.0-alpha.1` 与 `0.3.0-rc.1`，未验证的后续版本继续拒绝。
+- `0.3.0-rc.2` 的 Chat `lib/client.js` 与 `0.3.0-rc.1`／`0.3.0-alpha.1` 逐字节相同（530768 字节，SHA-256 `e5d78103…`），归档 SHA-1 为 `be16098c…`；补丁锚点、thinking 开合、限高、跟随滚动与撤销逻辑无需更改。
+- 使用真实 `0.3.0-rc.2` 产物完成验证：`node test.mjs <chat/lib/client.js>` 91/91 通过，`scripts/verify-client-api.mjs` 对 Chat、Client Modules、Settings、ConfigForms、Plugin Manager 与 Locale 核对通过；`dsh-app-boot@0.3.0-rc.2` 的 `evaluatePluginCompatibility()` 接受 `0.3.0-rc.2` 并继续接受 `0.3.0-rc.1`，去掉 `0.3.0-rc.2` 声明或模拟 `0.3.0-rc.3`／`0.3.0` 运行时均被拒（`exempted:false`）。
+- 回归扩展到 91 项：默认离线 89 项通过、2 项真实产物专用测试跳过。详见 [0.3.0-rc.2 验证记录](./docs/0.3.0-rc2-validation.md)。
+
 ## 0.4.5 — 2026-12-12
 
 - 新增对 DSH 与 Chat UI `0.3.0-rc.1` 的精确适配；保留 `0.2.2-rc.1` 至 `rc.5`、`0.2.3-alpha.1` 至 `alpha.4` 与 `0.3.0-alpha.1`，未验证的后续版本继续拒绝。

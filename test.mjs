@@ -463,7 +463,15 @@ test('目标稍后加入 graph 时自动应用，不使用轮询', () =>
     state.unmount();
     assert.equal(state.listeners.size, 0);
   }));
-for (const version of ['0.2.1', '0.2.2-rc.5', '0.2.3-alpha.4', '0.2.9', '0.3.0-alpha.2', '0.3.0']) {
+for (const version of [
+  '0.2.1',
+  '0.2.2-rc.5',
+  '0.2.3-alpha.4',
+  '0.2.9',
+  '0.3.0-alpha.2',
+  '0.3.0-rc.5',
+  '0.3.0',
+]) {
   test('不支持的版本激活失败，保留原文件并清理订阅：' + version, () =>
     lifecycle(
       (state) => {
@@ -810,7 +818,13 @@ test('状态桥接读取失败不影响原生 Chat，旧实例清理不删除新
 test('声明的宿主版本与运行时精确白名单一致', () => {
   const manifest = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
   assert.deepEqual(manifest.engines.dsh.split(' || '), supportedVersions);
-  assert.deepEqual(supportedVersions, ['0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3']);
+  assert.deepEqual(supportedVersions, [
+    '0.3.0-alpha.1',
+    '0.3.0-rc.1',
+    '0.3.0-rc.2',
+    '0.3.0-rc.3',
+    '0.3.0-rc.4',
+  ]);
 });
 
 function functionEnd(source, start) {
@@ -1048,7 +1062,7 @@ test('宿主暴露模块表时走影子副本，不写入只读原目录并支�
       assert.equal(state.warnings.length, 0);
     },
     original,
-    supportedVersion,
+    artifactVersion,
     { readOnly: true },
   ));
 

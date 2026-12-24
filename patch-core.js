@@ -1,5 +1,5 @@
 // 纯文本变换；仅调整 ReasoningRow，不导入 React，也不执行前端代码。
-// 已验证的 0.3.0 预发行版共用压缩构建锚点；rc.3 与 rc.2 的 Chat 产物逐字节一致。
+// 已验证的 0.3.0 预发行版和 0.4.0-alpha.1 共用压缩构建锚点。
 export const supportedVersions = [
   '0.3.0-alpha.1',
   '0.3.0-rc.1',
@@ -7,6 +7,7 @@ export const supportedVersions = [
   '0.3.0-rc.3',
   '0.3.0-rc.4',
   '0.3.0-rc.5',
+  '0.4.0-alpha.1',
 ];
 export const supportedVersion = supportedVersions[supportedVersions.length - 1];
 export const targetModule = '@deepseek-ai/dsh-client-ui-chat';

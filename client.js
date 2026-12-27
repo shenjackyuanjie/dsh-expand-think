@@ -50,10 +50,11 @@ window.__ModuleLoader__.load({
         : clampDefaults.maxLines;
       const enabled = settings.limitHeight !== false;
       const unit = globalThis.CSS?.supports?.('max-height', '1lh') ? '1lh' : '1.7em';
-      document.documentElement.style.setProperty(
-        '--dsh-et-max-height',
-        enabled ? `calc(${lines} * ${unit} + 8px)` : 'none',
-      );
+      const height = enabled ? `calc(${lines} * ${unit} + 8px)` : 'none';
+      const style = document.documentElement.style;
+      if (style.getPropertyValue('--dsh-et-max-height') !== height) {
+        style.setProperty('--dsh-et-max-height', height);
+      }
     }
 
     function installClampStyle() {

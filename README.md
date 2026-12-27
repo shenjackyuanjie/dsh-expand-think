@@ -34,37 +34,37 @@ DeepSeek Harness（DSH）插件，包名 `@shenjackyuanjie/dsh-expand-think`，�
 纯 JavaScript、无构建步骤，可以直接从仓库安装（需要能访问 GitHub）：
 
 ```powershell
-pnpm dsh plugin --profile web add github:shenjackyuanjie/dsh-expand-think#v0.5.6
+pnpm dsh plugin --profile web add github:shenjackyuanjie/dsh-expand-think#v0.5.7
 ```
 
 ### 从 GitHub Release 附件安装
 
-`v0.5.6` 的 release 附带与本地 tgz 相同的归档，不需要 registry 认证：
+`v0.5.7` 的 release 附带与本地 tgz 相同的归档，不需要 registry 认证：
 
 ```powershell
-pnpm dsh plugin --profile web add "https://github.com/shenjackyuanjie/dsh-expand-think/releases/download/v0.5.6/shenjackyuanjie-dsh-expand-think-0.5.6.tgz"
+pnpm dsh plugin --profile web add "https://github.com/shenjackyuanjie/dsh-expand-think/releases/download/v0.5.7/shenjackyuanjie-dsh-expand-think-0.5.7.tgz"
 ```
 
 ### 从 GitHub Packages 安装
 
-`0.5.6` 支持 DSH `0.3.0-alpha.1`、`0.3.0-rc.1`、`0.3.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-alpha.1` 至 `0.4.0-alpha.3`、`0.4.0-rc.1`，需要同版本的 Chat UI；仍使用 DSH `0.2.x` 的用户请继续使用 [插件 `0.4.6`](https://github.com/shenjackyuanjie/dsh-expand-think/releases/tag/v0.4.6) 或更早的兼容版本。后续版本需逐版验证，`engines.dsh` 为精确白名单。
+`0.5.7` 支持 DSH `0.3.0-alpha.1`、`0.3.0-rc.1`、`0.3.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-alpha.1` 至 `0.4.0-alpha.3`、`0.4.0-rc.1`，需要同版本的 Chat UI；仍使用 DSH `0.2.x` 的用户请继续使用 [插件 `0.4.6`](https://github.com/shenjackyuanjie/dsh-expand-think/releases/tag/v0.4.6) 或更早的兼容版本。后续版本需逐版验证，`engines.dsh` 为精确白名单。
 
 包已发布到 GitHub Packages：`@shenjackyuanjie/dsh-expand-think`。GitHub 的 npm registry 读取公开包也需要认证，使用具备 `read:packages` 的 classic PAT 在本机登录（不要提交 token）；Username 填 GitHub 用户名，Password 填 PAT：
 
 ```powershell
 npm config set '@shenjackyuanjie:registry' 'https://npm.pkg.github.com' --location=user
 npm login --scope=@shenjackyuanjie --auth-type=legacy --registry=https://npm.pkg.github.com
-pnpm dsh plugin --profile web add @shenjackyuanjie/dsh-expand-think@0.5.6
+pnpm dsh plugin --profile web add @shenjackyuanjie/dsh-expand-think@0.5.7
 ```
 
 ### 安装本地 tgz
 
-本节使用 `0.5.6` 归档。
+本节使用 `0.5.7` 归档。
 
-在 DSH 插件管理器中选择 `shenjackyuanjie-dsh-expand-think-0.5.6.tgz` 安装，然后启用 **dsh-expand-think · 思考自动展开**。命令行在安装了 DSH 的目录执行，`web` 替换为实际 profile：
+在 DSH 插件管理器中选择 `shenjackyuanjie-dsh-expand-think-0.5.7.tgz` 安装，然后启用 **dsh-expand-think · 思考自动展开**。命令行在安装了 DSH 的目录执行，`web` 替换为实际 profile：
 
 ```powershell
-pnpm dsh plugin --profile web add "D:\路径\shenjackyuanjie-dsh-expand-think-0.5.6.tgz"
+pnpm dsh plugin --profile web add "D:\路径\shenjackyuanjie-dsh-expand-think-0.5.7.tgz"
 ```
 
 插件启用或停用时需要应用／撤销一次前端补丁，可能触发一次 Chat 更新；保存开关不触发该流程。
@@ -108,7 +108,7 @@ DSH 的 reasoning Body Slot 仅在正文已经展开后挂载，无法控制外�
 
 高度只作用于**自动展开**的那一次：手动点击标题或折叠行展开时，插件会清除限高标记，正文完整显示。输出期间新内容到达时，限高正文自动跟随到底部；读者主动上滚离开底部后不再强行拉回，重新滚到底部即恢复跟随。自动展开后读者手动收起，状态与限高标记一起复位。
 
-收起动画只在收起时播放：正文按当前可见高度线性收拢到 0 并淡出，动画结束后才真正卸载内容，因此不会出现高度跳变。关掉该开关后立即收起。
+跟随只观察当前自动展开且输出中的正文；文本和尺寸变化在同一帧合并，停止输出、开始收起或卸载时取消监听。收起动画只在收起时播放：正文按当前可见高度线性收拢到 0 并淡出，动画结束后才真正卸载内容，因此不会出现高度跳变。关掉该开关后立即收起。
 
 ## 开发与验证
 
@@ -131,7 +131,7 @@ node scripts/verify-client-api.mjs "D:\解包产物根目录"
 
 源码分工：[index.js](./index.js) 负责 Host 生命周期、版本验证、原子写入、HMR 与停用还原，[patch-core.js](./patch-core.js) 负责纯文本补丁、thinking 状态边沿同步、限高/滚动/动画锚点与历史补丁接管，[settings.js](./settings.js) 声明五个原生 volatile Config 字段，[client.js](./client.js) 渲染详情页的开关、行数输入、限高与动画 CSS、保存提示。
 
-81 项回归（默认离线运行通过 79 项，真实产物专用 2 项跳过；传入真实产物后全部执行）覆盖自动开合、四种开关组合、手动选择保留、多区块隔离、历史默认折叠、插件启停、九个受支持宿主版本、只读目录影子副本生命周期与异常回滚、限高标记与手动展开清除、行数校验、跟随滚动与收起动画标记、0.3.4／0.3.5 历史补丁的接管与升级、设置保存与版本冲突、保存不产生额外 HMR、只读配置桥接及清理、不注册额外配置 Tool、包名与插槽标识一致、HMR 回调重入、延后挂载、版本拒绝，以及不覆盖其他修改；测试不登录、不调用模型、不挂载 React 或 DOM，生命周期仅修改隔离临时目录；真实产物测试以最小 state/callback 替身执行官方 `useDisclosure`，校验 setter、手动开合与外层版本重置语义。0.2.1 移除保存时重载 Chat 的路径后，两个开关已经使用者重启截图确认；0.3.0 改用新包名后需要重新在页面上复核；0.3.5 起的限高、跟随滚动与收起动画需要实际页面确认。长时间输入框稳定性与浅色主题仍未完成实际页面复核，离线测试不能替代这部分验证。
+89 项回归（离线 87 项，另 2 项传入真实 Chat 产物后执行）覆盖十个受支持的宿主版本、开合开关、手动选择、历史行、影子副本与旧补丁接管、设置保存和精确撤销。跟随测试直接执行注入代码，模拟帧、计时器和 DOM 读写，检查空闲帧无轮询、突发变化合并、上滚保位、动画中重开与重试、隐藏及卸载清理。离线计数不代表真机帧率，实际渲染耗时仍需在浏览器中测量。
 
 ## 发布
 
@@ -141,7 +141,7 @@ node scripts/verify-client-api.mjs "D:\解包产物根目录"
 
 ```powershell
 pnpm run pack
-gh release upload v0.5.6 dist/shenjackyuanjie-dsh-expand-think-0.5.6.tgz --repo shenjackyuanjie/dsh-expand-think
+gh release upload v0.5.7 dist/shenjackyuanjie-dsh-expand-think-0.5.7.tgz --repo shenjackyuanjie/dsh-expand-think
 ```
 
 以 [GNU GPL-3.0-or-later 许可证](./LICENSE)发布，Copyright (c) 2026 shenjackyuanjie。

@@ -1095,3 +1095,292 @@ test('影子副本模式同样拒绝白名单外的宿主版本', () =>
     '9.9.9-unknown',
     { readOnly: true },
   ));
+
+// 直接执行注入到 Chat 的函数，用可控的帧、定时器和 DOM 读写计数验证开销。
+function rowRuntime(options = {}) {
+  const frames = new Set();
+  const timers = new Set();
+  const changes = new Set();
+  const sizes = new Set();
+  const counts = { reads: 0, writes: 0, queries: 0, options: 0 };
+  let height = 300,
+    top = 0;
+  const styles = new Map();
+  const body = {
+    style: { setProperty: (key, value) => styles.set(key, value) },
+    get scrollHeight() {
+      counts.reads++;
+      return height;
+    },
+    get clientHeight() {
+      counts.reads++;
+      return 100;
+    },
+    get scrollTop() {
+      counts.reads++;
+      return top;
+    },
+    set scrollTop(value) {
+      counts.writes++;
+      top = value;
+    },
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  const root = {
+    querySelector() {
+      counts.queries++;
+      return body;
+    },
+  };
+  const observer = (set) =>
+    class {
+      constructor(callback) {
+        this.callback = callback;
+      }
+      observe() {
+        set.add(this.callback);
+      }
+      disconnect() {
+        set.delete(this.callback);
+      }
+    };
+  const scope = {
+    MutationObserver: observer(changes),
+    ResizeObserver: observer(sizes),
+    requestAnimationFrame(fn) {
+      frames.add(fn);
+      return fn;
+    },
+    cancelAnimationFrame(fn) {
+      frames.delete(fn);
+    },
+    setTimeout(fn, delay) {
+      assert.equal(delay, 240);
+      timers.add(fn);
+      return fn;
+    },
+    clearTimeout(fn) {
+      timers.delete(fn);
+    },
+    [bridgeKey]: {
+      getOptions() {
+        counts.options++;
+        return normalizeOptions(options);
+      },
+    },
+  };
+  const helpers = patched.slice(patched.indexOf('function readExpandThnkOptions('), end);
+  const useRow = vm.runInNewContext(helpers + '\nuseExpandThinkRow', scope);
+  const slots = [];
+  const cleanups = new Map();
+  let i,
+    effects,
+    dirty,
+    expanded = false,
+    running,
+    row;
+  const update = (value) => {
+    if (value !== expanded) dirty = true;
+    expanded = value;
+  };
+  const react = {
+    useRef(value) {
+      return (slots[i++] ??= { current: value });
+    },
+    useState(value) {
+      const index = i++;
+      slots[index] ??= value;
+      return [
+        slots[index],
+        (next) => {
+          if (next !== slots[index]) dirty = true;
+          slots[index] = next;
+        },
+      ];
+    },
+    useLayoutEffect(fn, deps) {
+      const index = i++;
+      if (deps && slots[index] && deps.every((v, j) => slots[index][j] === v)) return;
+      slots[index] = deps;
+      effects.push(() => {
+        cleanups.get(index)?.();
+        cleanups.set(index, fn());
+      });
+    },
+  };
+  const render = (active, visible = true) => {
+    running = active;
+    let attempts = 0;
+    do {
+      assert.ok(++attempts < 8);
+      dirty = false;
+      i = 0;
+      effects = [];
+      row = useRow(react, running, expanded, update, 240);
+      row.rootRef.current = visible ? root : null;
+      for (const effect of effects) effect();
+    } while (dirty);
+  };
+  const flush = (set) => {
+    for (const fn of [...set]) {
+      set.delete(fn);
+      fn();
+    }
+  };
+  return {
+    render,
+    frames,
+    timers,
+    counts,
+    styles,
+    changes,
+    sizes,
+    frame: () => flush(frames),
+    tick() {
+      flush(timers);
+      render(running);
+    },
+    toggle() {
+      row.toggleUnclamped();
+      render(running);
+    },
+    grow(n) {
+      height += n;
+      for (const fn of changes) fn();
+    },
+    scroll(y) {
+      top = y;
+    },
+    get top() {
+      return top;
+    },
+    get expanded() {
+      return expanded;
+    },
+    get clamped() {
+      return row.autoClamped;
+    },
+    get closing() {
+      return row.autoClosing;
+    },
+    dispose() {
+      for (const cleanup of cleanups.values()) cleanup?.();
+    },
+  };
+}
+
+test('流式思考：空闲 600 帧不轮询，突发更新合并，尊重上滚与回底', () => {
+  const r = rowRuntime();
+  r.render(true);
+  r.frame();
+  assert.equal(r.top, 200);
+  const initial = { ...r.counts };
+  for (let i = 0; i < 600; i++) {
+    r.render(true);
+    r.frame();
+  }
+  assert.deepEqual(r.counts, initial);
+  assert.equal(initial.options, 1);
+  for (let i = 0; i < 100; i++) r.grow(1);
+  assert.equal(r.frames.size, 1);
+  r.frame();
+  assert.equal(r.top, 300);
+  assert.equal(r.counts.writes, 2);
+  r.scroll(50);
+  r.grow(50);
+  r.frame();
+  assert.equal(r.top, 50);
+  r.scroll(350);
+  r.grow(100);
+  r.frame();
+  assert.equal(r.top, 450);
+  r.grow(0);
+  r.frame();
+  assert.equal(r.counts.writes, 3);
+  r.grow(1);
+  r.dispose();
+  assert.equal(r.frames.size + r.changes.size + r.sizes.size, 0);
+});
+
+test('收起只改当前正文；动画期间手动重开不被旧定时器关闭', () => {
+  const r = rowRuntime();
+  r.render(true);
+  r.render(false);
+  assert.equal(r.styles.get('--dsh-et-open-height'), '100px');
+  assert.equal(r.closing, true);
+  assert.equal(r.timers.size, 1);
+  assert.equal(r.frames.size + r.changes.size + r.sizes.size, 0);
+  r.toggle();
+  r.tick();
+  assert.equal(r.expanded, true);
+  assert.equal(r.clamped, false);
+  r.toggle();
+  r.tick();
+  assert.equal(r.expanded, false);
+  r.dispose();
+});
+
+test('历史行不读配置；重试取消上一次收起，手动折叠不再跟随', () => {
+  const r = rowRuntime();
+  r.render(false);
+  assert.equal(r.counts.options, 0);
+  r.render(true);
+  r.render(false);
+  r.render(true);
+  r.tick();
+  assert.equal(r.expanded, true);
+  assert.equal(r.clamped, true);
+  r.toggle();
+  r.tick();
+  r.render(true);
+  assert.equal(r.expanded, false);
+  assert.equal(r.frames.size + r.changes.size + r.sizes.size, 0);
+  r.dispose();
+});
+
+test('关闭动画不量高度；隐藏正文释放监听，重挂后继续跟随', () => {
+  const r = rowRuntime({ collapseAnimation: false });
+  r.render(true);
+  r.render(true, false);
+  assert.equal(r.frames.size + r.changes.size + r.sizes.size, 0);
+  r.render(true);
+  assert.equal(r.changes.size, 1);
+  r.render(false);
+  assert.equal(r.expanded, false);
+  assert.equal(r.counts.reads, 0);
+  assert.equal(r.timers.size, 0);
+  assert.equal(r.clamped, false);
+  r.dispose();
+});
+
+test('相同限高设置不重复改写整页样式', () => {
+  let writes = 0,
+    height;
+  const style = {
+    getPropertyValue: () => height,
+    setProperty(key, value) {
+      writes++;
+      height = value;
+    },
+  };
+  const syncHeight = vm.runInNewContext(pureFormSource + '\nsyncClampHeight', {
+    document: { documentElement: { style } },
+  });
+  for (let i = 0; i < 100; i++) syncHeight({ maxLines: 9 });
+  assert.equal(writes, 1);
+  syncHeight({ maxLines: 12 });
+  assert.equal(writes, 2);
+});
+
+test('输出中手动收起紧接流结束，不重置动画计时；卸载撤销计时', () => {
+  const r = rowRuntime();
+  r.render(true);
+  r.toggle();
+  const first = [...r.timers][0];
+  r.render(false);
+  assert.equal([...r.timers][0], first);
+  assert.equal(r.counts.reads, 1);
+  r.dispose();
+  assert.equal(r.timers.size, 0);
+});

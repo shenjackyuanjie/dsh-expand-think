@@ -87,11 +87,125 @@ const indented = (text) =>
     .split('\n')
     .map((line) => '\t\t' + line)
     .join('\n') + '\n';
+// 两个函数按源码注入 Chat；只使用注入点已有变量和浏览器标准 API。
+function followThinkingBody(body) {
+  let frame = null;
+  let stopped = false;
+  let lastBottom;
+  const follow = () => {
+    frame = null;
+    if (stopped) return;
+    const bottom = Math.max(0, body.scrollHeight - body.clientHeight);
+    const top = body.scrollTop;
+    // 用变化前的底边判断是否应跟随，避免一大段文本到达时误判为用户上滚。
+    if ((lastBottom === undefined || lastBottom - top < 24) && bottom - top >= 1) {
+      body.scrollTop = bottom;
+    }
+    lastBottom = bottom;
+  };
+  const schedule = () => {
+    if (!stopped && frame === null) frame = requestAnimationFrame(follow);
+  };
+  const changes = new MutationObserver(schedule);
+  changes.observe(body, { subtree: true, childList: true, characterData: true });
+  const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
+  sizes?.observe(body);
+  body.addEventListener('load', schedule, true);
+  schedule();
+  return () => {
+    stopped = true;
+    changes.disconnect();
+    sizes?.disconnect();
+    body.removeEventListener('load', schedule, true);
+    if (frame !== null) cancelAnimationFrame(frame);
+  };
+}
+
+function useExpandThinkRow(react, running, expanded, setExpanded, duration) {
+  const previousRunning = react.useRef(false);
+  const [autoClamped, setAutoClamped] = react.useState(false);
+  const [autoClosing, setAutoClosing] = react.useState(false);
+  const rootRef = react.useRef(null);
+  const follower = react.useRef(null);
+  const closeTimer = react.useRef(null);
+  const cancelClose = () => {
+    if (closeTimer.current !== null) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  };
+  const applyExpanded = (value, options) => {
+    if (!value && closeTimer.current !== null) return;
+    cancelClose();
+    if (!value && expanded && options.collapseAnimation !== false) {
+      const body = rootRef.current?.querySelector('.dsh-et-body');
+      if (body) {
+        body.style.setProperty('--dsh-et-open-height', body.clientHeight + 'px');
+        setAutoClosing(true);
+        closeTimer.current = setTimeout(() => {
+          closeTimer.current = null;
+          setAutoClosing(false);
+          setAutoClamped(false);
+          setExpanded(false);
+        }, duration);
+        return;
+      }
+    }
+    setAutoClosing(false);
+    if (!value) setAutoClamped(false);
+    setExpanded(value);
+  };
+  const toggleUnclamped = () => {
+    if (autoClosing) {
+      cancelClose();
+      setAutoClosing(false);
+      setAutoClamped(false);
+    } else if (expanded) {
+      applyExpanded(false, readExpandThnkOptions());
+    } else {
+      setAutoClamped(false);
+      applyExpanded(true);
+    }
+  };
+  react.useLayoutEffect(() => {
+    if (previousRunning.current === running) return;
+    const options = readExpandThnkOptions();
+    const setExpandedAnimated = (value) => applyExpanded(value, options);
+    const applied = syncReasoningDisclosure(previousRunning, running, setExpandedAnimated, options);
+    if (applied && running) setAutoClamped(true);
+    if (!applied && running && closeTimer.current !== null) {
+      cancelClose();
+      setAutoClosing(false);
+      setAutoClamped(false);
+    }
+  }, [running]);
+  // 正文可在同一段流中因隐藏标记卸载再挂载。只比较引用，不为每个 token 重建观察器。
+  react.useLayoutEffect(() => {
+    const root = autoClamped && running && expanded && !autoClosing ? rootRef.current : null;
+    if ((follower.current?.root ?? null) === root) return;
+    follower.current?.stop();
+    follower.current = null;
+    const body = root?.querySelector('.dsh-et-body');
+    if (body) follower.current = { root, stop: followThinkingBody(body) };
+  });
+  react.useLayoutEffect(
+    () => () => {
+      cancelClose();
+      follower.current?.stop();
+      follower.current = null;
+    },
+    [],
+  );
+  return { rootRef, autoClosing, autoClamped, toggleUnclamped };
+}
+
 const helper =
   '\t\t' +
   marker +
   '\n' +
   indented(readExpandThnkOptions.toString()) +
+  indented(followThinkingBody.toString()) +
+  indented(useExpandThinkRow.toString()) +
   indented(syncReasoningDisclosure.toString());
 
 const disclosureOriginal = '\t\t\tconst { expanded, toggle } = useDisclosure();\n';
@@ -127,10 +241,9 @@ const heightOnlyDisclosure =
   '\t\t\t}, [running, setExpanded]);\n';
 
 /**
- * 0.3.6：自动开合 + 限高 + 跟随滚动 + 收起动画。
- * 滚动跟随用 rAF 循环而不是 text 依赖：rc.5 的 text 在本段之后才定义。
+ * 0.3.6 至 0.5.6 的旧式逐帧跟随，仅用于识别、迁移及精确撤销，不再注入。
  */
-const currentDisclosure =
+const pollingDisclosure =
   disclosureHead +
   '\t\t\tconst previousRunning = (0, react.useRef)(false);\n' +
   '\t\t\tconst [autoClamped, setAutoClamped] = (0, react.useState)(false);\n' +
@@ -186,7 +299,16 @@ const currentDisclosure =
   '\t\t\t}, [autoClamped, running]);\n' +
   '\t\t\t(0, react.useLayoutEffect)(() => () => clearTimeout(closeTimer.current), []);\n';
 
-const disclosureLayouts = [currentDisclosure, heightOnlyDisclosure, legacyDisclosure];
+const currentDisclosure =
+  disclosureHead +
+  `\t\t\tconst { rootRef, autoClosing, autoClamped, toggleUnclamped } = useExpandThinkRow(react, running, expanded, setExpanded, ${COLLAPSE_ANIMATION_MS});\n`;
+
+const disclosureLayouts = [
+  currentDisclosure,
+  pollingDisclosure,
+  heightOnlyDisclosure,
+  legacyDisclosure,
+];
 
 /**
  * 补丁标记与正文容器改动。前三条是原始文件里的唯一锚点，
@@ -263,6 +385,9 @@ function stripHelper(source, layout) {
     throw new Error('本地状态读取与同步函数 后缺少 ReasoningRow 组件；未覆盖。');
   }
   const segment = source.slice(helperStart, componentAt);
+  if (source.includes(currentDisclosure) && segment !== helper) {
+    throw new Error('开合辅助函数已被修改；未覆盖。');
+  }
   if (
     !segment.includes('function readExpandThnkOptions(') ||
     !segment.includes('function syncReasoningDisclosure(')

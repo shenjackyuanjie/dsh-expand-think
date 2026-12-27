@@ -34,37 +34,37 @@ DeepSeek Harness（DSH）插件，包名 `@shenjackyuanjie/dsh-expand-think`，�
 纯 JavaScript、无构建步骤，可以直接从仓库安装（需要能访问 GitHub）：
 
 ```powershell
-pnpm dsh plugin --profile web add github:shenjackyuanjie/dsh-expand-think#v0.5.5
+pnpm dsh plugin --profile web add github:shenjackyuanjie/dsh-expand-think#v0.5.6
 ```
 
 ### 从 GitHub Release 附件安装
 
-`v0.5.5` 的 release 附带与本地 tgz 相同的归档，不需要 registry 认证：
+`v0.5.6` 的 release 附带与本地 tgz 相同的归档，不需要 registry 认证：
 
 ```powershell
-pnpm dsh plugin --profile web add "https://github.com/shenjackyuanjie/dsh-expand-think/releases/download/v0.5.5/shenjackyuanjie-dsh-expand-think-0.5.5.tgz"
+pnpm dsh plugin --profile web add "https://github.com/shenjackyuanjie/dsh-expand-think/releases/download/v0.5.6/shenjackyuanjie-dsh-expand-think-0.5.6.tgz"
 ```
 
 ### 从 GitHub Packages 安装
 
-`0.5.5` 支持 DSH `0.3.0-alpha.1`、`0.3.0-rc.1`、`0.3.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-alpha.1` 至 `0.4.0-alpha.3`，需要同版本的 Chat UI；仍使用 DSH `0.2.x` 的用户请继续使用 [插件 `0.4.6`](https://github.com/shenjackyuanjie/dsh-expand-think/releases/tag/v0.4.6) 或更早的兼容版本。后续版本需逐版验证，`engines.dsh` 为精确白名单。
+`0.5.6` 支持 DSH `0.3.0-alpha.1`、`0.3.0-rc.1`、`0.3.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-alpha.1` 至 `0.4.0-alpha.3`、`0.4.0-rc.1`，需要同版本的 Chat UI；仍使用 DSH `0.2.x` 的用户请继续使用 [插件 `0.4.6`](https://github.com/shenjackyuanjie/dsh-expand-think/releases/tag/v0.4.6) 或更早的兼容版本。后续版本需逐版验证，`engines.dsh` 为精确白名单。
 
 包已发布到 GitHub Packages：`@shenjackyuanjie/dsh-expand-think`。GitHub 的 npm registry 读取公开包也需要认证，使用具备 `read:packages` 的 classic PAT 在本机登录（不要提交 token）；Username 填 GitHub 用户名，Password 填 PAT：
 
 ```powershell
 npm config set '@shenjackyuanjie:registry' 'https://npm.pkg.github.com' --location=user
 npm login --scope=@shenjackyuanjie --auth-type=legacy --registry=https://npm.pkg.github.com
-pnpm dsh plugin --profile web add @shenjackyuanjie/dsh-expand-think@0.5.5
+pnpm dsh plugin --profile web add @shenjackyuanjie/dsh-expand-think@0.5.6
 ```
 
 ### 安装本地 tgz
 
-本节使用 `0.5.5` 归档。
+本节使用 `0.5.6` 归档。
 
-在 DSH 插件管理器中选择 `shenjackyuanjie-dsh-expand-think-0.5.5.tgz` 安装，然后启用 **dsh-expand-think · 思考自动展开**。命令行在安装了 DSH 的目录执行，`web` 替换为实际 profile：
+在 DSH 插件管理器中选择 `shenjackyuanjie-dsh-expand-think-0.5.6.tgz` 安装，然后启用 **dsh-expand-think · 思考自动展开**。命令行在安装了 DSH 的目录执行，`web` 替换为实际 profile：
 
 ```powershell
-pnpm dsh plugin --profile web add "D:\路径\shenjackyuanjie-dsh-expand-think-0.5.5.tgz"
+pnpm dsh plugin --profile web add "D:\路径\shenjackyuanjie-dsh-expand-think-0.5.6.tgz"
 ```
 
 插件启用或停用时需要应用／撤销一次前端补丁，可能触发一次 Chat 更新；保存开关不触发该流程。
@@ -73,9 +73,9 @@ pnpm dsh plugin --profile web add "D:\路径\shenjackyuanjie-dsh-expand-think-0.
 
 ## 兼容范围与实现方式
 
-支持 **DSH `0.3.0-alpha.1`、`0.3.0-rc.1`、`0.3.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-alpha.1` 至 `0.4.0-alpha.3`**，以及对应同版本的 **`@deepseek-ai/dsh-client-ui-chat`**。`0.4.0-alpha.3` 的 Chat 仍共用原有锚点和开合逻辑；宿主或 Chat 不在白名单时停止激活。
+支持 **DSH `0.3.0-alpha.1`、`0.3.0-rc.1`、`0.3.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-alpha.1` 至 `0.4.0-alpha.3`、`0.4.0-rc.1`**，以及对应同版本的 **`@deepseek-ai/dsh-client-ui-chat`**。`0.4.0-rc.1` 的 Chat 仍共用原有锚点和开合逻辑；宿主或 Chat 不在白名单时停止激活。
 
-以 npm 官方 `0.4.0-alpha.3` Chat 产物跑真实回归，并核对 Host 和 Client 接口。详见 [rc.5 验证记录](./docs/0.3.0-rc5-validation.md) 和 [历史验证记录](./docs/0.3.0-rc2-validation.md)。
+以 npm 官方 `0.4.0-rc.1` 与 `0.3.0-rc.4` Chat 产物验证开合、影子副本和停用还原，并核对 Host 和 Client 接口。详见 [rc.5 验证记录](./docs/0.3.0-rc5-validation.md) 和 [历史验证记录](./docs/0.3.0-rc2-validation.md)。
 
 DSH 的 reasoning Body Slot 仅在正文已经展开后挂载，无法控制外层开合，因此由 Host 插件管理前端补丁，不是 DOM 点击模拟：从 `clientModules.clientPath()` 取实际前端产物，校验包版本和唯一代码锚点。在暴露 `clientModules.table` 的 DSH 宿主上，插件优先采用**影子副本模式**——将补丁产物原子写入用户临时目录并重定向注册表路径，再调用 `clientModules.rebuilt()` 由 DSH 原生 HMR 发布新版本，**不修改只读／受保护的原始安装目录**；若宿主未暴露内部模块表，则自动回退到原地原子替换。
 
@@ -141,7 +141,7 @@ node scripts/verify-client-api.mjs "D:\解包产物根目录"
 
 ```powershell
 pnpm run pack
-gh release upload v0.5.5 dist/shenjackyuanjie-dsh-expand-think-0.5.5.tgz --repo shenjackyuanjie/dsh-expand-think
+gh release upload v0.5.6 dist/shenjackyuanjie-dsh-expand-think-0.5.6.tgz --repo shenjackyuanjie/dsh-expand-think
 ```
 
 以 [GNU GPL-3.0-or-later 许可证](./LICENSE)发布，Copyright (c) 2026 shenjackyuanjie。

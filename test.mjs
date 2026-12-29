@@ -14,6 +14,8 @@ import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
+import satisfies from 'semver/functions/satisfies.js';
+import plugin from './package.json' with { type: 'json' };
 import { apply, Config, inject, name as pluginName } from './index.js';
 import { readSettings } from './settings.js';
 import {
@@ -23,12 +25,29 @@ import {
   normalizeOptions,
   patchSource,
   readExpandThnkOptions,
-  supportedVersion,
-  supportedVersions,
   syncReasoningDisclosure,
   targetModule,
 } from './patch-core.js';
 
+// 用发行版及下一候选版覆盖完整生命周期；生产校验直接读取 engines.dsh。
+const supportedVersions = [
+  '0.3.0-alpha.1',
+  '0.3.0-rc.1',
+  '0.3.0-rc.2',
+  '0.3.0-rc.3',
+  '0.3.0-rc.4',
+  '0.3.0-rc.5',
+  '0.4.0-alpha.1',
+  '0.4.0-alpha.2',
+  '0.4.0-alpha.3',
+  '0.4.0-alpha.4',
+  '0.4.0-rc.1',
+  '0.4.0-rc.2',
+  '0.4.0-rc.3',
+  '0.4.0',
+  '0.4.1-alpha.1',
+];
+const supportedVersion = '0.4.1-alpha.1';
 const bundleKey = '@shenjackyuanjie/dsh-expand-think';
 // 三个稳定锚点：创建开合状态、手动开合回调、展开正文容器与限高标记。
 const fixture =
@@ -470,7 +489,12 @@ for (const version of [
   '0.2.9',
   '0.3.0-alpha.2',
   '0.3.0',
-  '0.4.0-alpha.4',
+  '0.4.0-rc..3',
+  '0.4.1-alpha.1.1',
+  '0.4.1-alpha.2',
+  '0.4.1-rc.1',
+  '0.4.1',
+  '0.4.2',
 ]) {
   test('不支持的版本激活失败，保留原文件并清理订阅：' + version, () =>
     lifecycle(
@@ -815,21 +839,11 @@ test('状态桥接读取失败不影响原生 Chat，旧实例清理不删除新
   }
 });
 
-test('声明的宿主版本与运行时精确白名单一致', () => {
-  const manifest = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-  assert.deepEqual(manifest.engines.dsh.split(' || '), supportedVersions);
-  assert.deepEqual(supportedVersions, [
-    '0.3.0-alpha.1',
-    '0.3.0-rc.1',
-    '0.3.0-rc.2',
-    '0.3.0-rc.3',
-    '0.3.0-rc.4',
-    '0.3.0-rc.5',
-    '0.4.0-alpha.1',
-    '0.4.0-alpha.2',
-    '0.4.0-alpha.3',
-    '0.4.0-rc.1',
-  ]);
+test('声明保留旧版本并只额外允许 0.4.0 系列和 0.4.1-alpha.1', () => {
+  assert.equal(
+    plugin.engines.dsh,
+    '0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5 || >=0.4.0-0 <=0.4.0 || 0.4.1-alpha.1',
+  );
 });
 
 function functionEnd(source, start) {
@@ -873,7 +887,7 @@ test(
       readFileSync(resolve(dirname(process.argv[2]), '../package.json'), 'utf8'),
     );
     assert.equal(manifest.name, targetModule);
-    assert.ok(supportedVersions.includes(manifest.version));
+    assert.ok(satisfies(manifest.version, plugin.engines.dsh, { includePrerelease: true }));
     const layout = layoutOf(original);
     const runningText =
       layout === 'minified' ? 'running:streaming&&i===last' : 'running: streaming && i === last,';

@@ -11,7 +11,9 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { Script } from 'node:vm';
-import { patchSource, supportedVersions, targetModule } from './patch-core.js';
+import satisfies from 'semver/functions/satisfies.js';
+import plugin from './package.json' with { type: 'json' };
+import { patchSource, targetModule } from './patch-core.js';
 import { Config } from './settings.js';
 
 export { Config };
@@ -71,13 +73,12 @@ function removeShadowDir(dir) {
 
 function validateTarget(target) {
   const manifest = JSON.parse(readFileSync(resolve(dirname(target), '../package.json'), 'utf8'));
-  if (manifest.name !== targetModule || !supportedVersions.includes(manifest.version)) {
+  if (
+    manifest.name !== targetModule ||
+    !satisfies(manifest.version, plugin.engines.dsh, { includePrerelease: true })
+  ) {
     throw new Error(
-      '仅支持 ' +
-        targetModule +
-        '@' +
-        supportedVersions.join(' / ') +
-        '；当前目标不匹配，请重新适配。',
+      '仅支持 ' + targetModule + '@' + plugin.engines.dsh + '；当前目标不匹配，请重新适配。',
     );
   }
 }

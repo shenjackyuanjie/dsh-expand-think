@@ -46,8 +46,9 @@ const supportedVersions = [
   '0.4.0-rc.3',
   '0.4.0',
   '0.4.1-alpha.1',
+  '0.4.1-alpha.2',
 ];
-const supportedVersion = '0.4.1-alpha.1';
+const supportedVersion = '0.4.1-alpha.2';
 const bundleKey = '@shenjackyuanjie/dsh-expand-think';
 // 三个稳定锚点：创建开合状态、手动开合回调、展开正文容器与限高标记。
 const fixture =
@@ -491,7 +492,8 @@ for (const version of [
   '0.3.0',
   '0.4.0-rc..3',
   '0.4.1-alpha.1.1',
-  '0.4.1-alpha.2',
+  '0.4.1-alpha.2.1',
+  '0.4.1-alpha.3',
   '0.4.1-rc.1',
   '0.4.1',
   '0.4.2',
@@ -839,10 +841,10 @@ test('状态桥接读取失败不影响原生 Chat，旧实例清理不删除新
   }
 });
 
-test('声明保留旧版本并只额外允许 0.4.0 系列和 0.4.1-alpha.1', () => {
+test('声明保留旧版本并只额外允许 0.4.0 系列及 0.4.1 的 alpha.1、alpha.2', () => {
   assert.equal(
     plugin.engines.dsh,
-    '0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5 || >=0.4.0-0 <=0.4.0 || 0.4.1-alpha.1',
+    '0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5 || >=0.4.0-0 <=0.4.0 || 0.4.1-alpha.1 || 0.4.1-alpha.2',
   );
 });
 
